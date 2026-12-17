@@ -1,0 +1,108 @@
+#1#
+
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+
+# Step 1: Load dataset
+df = pd.read_csv("Position_Salaries (1).csv")
+
+# Step 2: Display dataset
+print("Position Salary Dataset:")
+print(df)
+
+# Step 3: Select input and output
+X = df[['Level']]
+y = df['Salary']
+
+# Step 4: Create model
+model = LinearRegression()
+
+# Step 5: Train model
+model.fit(X, y)
+
+# Step 6: Predict salary for Level 11 and 12
+new_levels = pd.DataFrame({'Level': [11, 12]})
+predictions = model.predict(new_levels)
+
+print("\nPredicted Salaries:")
+print("Level 11 Salary:", round(predictions[0], 2))
+print("Level 12 Salary:", round(predictions[1], 2))
+
+# Step 7: Plot graph
+plt.scatter(X, y, color='blue', label='Actual Salary')
+plt.plot(X, model.predict(X), color='red', label='Regression Line')
+
+plt.xlabel("Level")
+plt.ylabel("Salary")
+plt.title("Simple Linear Regression")
+plt.legend()
+plt.show()
+
+
+#2#
+import pandas as pd
+from sklearn.preprocessing import LabelEncoder
+from sklearn.naive_bayes import CategoricalNB
+from sklearn.metrics import accuracy_score
+
+# Step 1: Load dataset
+df = pd.read_csv("PlayTennis.csv")
+
+# Step 2: Remove missing values
+df = df.dropna()
+
+# Step 3: Display dataset
+print("Weather Dataset:")
+print(df.head())
+
+# Step 4: Separate input and output
+X = df[['Outlook', 'Temperature', 'Humidity', 'Wind']]
+y = df['Play Tennis']
+
+# Step 5: Encode input columns
+encoders = {}
+
+for col in X.columns:
+    encoders[col] = LabelEncoder()
+    X[col] = encoders[col].fit_transform(X[col])
+
+# Step 6: Encode output column
+le = LabelEncoder()
+y = le.fit_transform(y)
+
+# Step 7: Create Naive Bayes model
+model = CategoricalNB()
+
+# Step 8: Train model
+model.fit(X, y)
+
+# Step 9: Predict values
+y_pred = model.predict(X)
+
+# Step 10: Display results
+print("\nActual Values:")
+print(le.inverse_transform(y))
+
+print("\nPredicted Values:")
+print(le.inverse_transform(y_pred))
+
+# Step 11: Calculate accuracy
+print("\nAccuracy:", accuracy_score(y, y_pred))
+
+# Step 12: Predict new weather
+new_weather = pd.DataFrame({
+    'Outlook': ['Sunny'],
+    'Temperature': ['Cool'],
+    'Humidity': ['High'],
+    'Wind': ['Strong']
+})
+
+# Encode new weather using the same encoders
+for col in new_weather.columns:
+    new_weather[col] = encoders[col].transform(new_weather[col])
+
+prediction = model.predict(new_weather)
+
+print("\nNew Weather Prediction:")
+print(le.inverse_transform(prediction)[0])

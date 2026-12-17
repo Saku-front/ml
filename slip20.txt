@@ -1,0 +1,117 @@
+#1#
+# Import required libraries
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import Ridge, Lasso
+from sklearn.metrics import mean_squared_error, r2_score
+
+# Load dataset
+data = pd.read_csv('boston_houses.csv')
+
+# Select RM and Price columns
+X = data[['RM']]
+y = data['Price']
+
+# Split data into training and testing sets
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Ridge Regression
+ridge = Ridge(alpha=1.0)
+ridge.fit(X_train, y_train)
+
+# Predict using Ridge
+ridge_pred = ridge.predict(X_test)
+
+# Lasso Regression
+lasso = Lasso(alpha=1.0)
+lasso.fit(X_train, y_train)
+
+# Predict using Lasso
+lasso_pred = lasso.predict(X_test)
+
+# Predict house price for 5 rooms
+price_ridge = ridge.predict(pd.DataFrame({'RM': [5]}))
+price_lasso = lasso.predict(pd.DataFrame({'RM': [5]}))
+
+# Display results
+print("RIDGE REGRESSION")
+print("Predicted price for 5 rooms:", price_ridge[0])
+print("Mean Squared Error:", mean_squared_error(y_test, ridge_pred))
+print("R2 Score:", r2_score(y_test, ridge_pred))
+
+print("\nLASSO REGRESSION")
+print("Predicted price for 5 rooms:", price_lasso[0])
+print("Mean Squared Error:", mean_squared_error(y_test, lasso_pred))
+print("R2 Score:", r2_score(y_test, lasso_pred))
+
+# Compare results
+print("\nCOMPARISON")
+print("Ridge Prediction:", price_ridge[0])
+print("Lasso Prediction:", price_lasso[0])
+
+# Plot Ridge and Lasso regression lines
+plt.scatter(X_test, y_test, color='blue', label='Actual Prices')
+
+plt.plot(X_test, ridge_pred, color='red', label='Ridge Regression')
+plt.plot(X_test, lasso_pred, color='green', label='Lasso Regression')
+
+plt.xlabel('Number of Rooms (RM)')
+plt.ylabel('House Price')
+plt.title('Ridge vs Lasso Regression')
+plt.legend()
+plt.show()
+
+#2#
+import pandas as pd
+from sklearn.preprocessing import LabelEncoder
+from sklearn.tree import DecisionTreeClassifier
+
+# Step 1: Load CSV file
+df = pd.read_csv("PlayTennis.csv")
+
+print("Weather Dataset:")
+print(df.head())
+
+# Step 2: Encode categorical columns
+encoders = {}
+
+for col in df.columns:
+    encoders[col] = LabelEncoder()
+    df[col] = encoders[col].fit_transform(df[col])
+
+# Step 3: Separate input and output
+X = df.drop("Play Tennis", axis=1)
+y = df["Play Tennis"]
+
+# Step 4: Create Decision Tree model
+model = DecisionTreeClassifier(criterion="entropy", random_state=0)
+
+# Step 5: Train model
+model.fit(X, y)
+
+# Step 6: Predict values
+y_pred = model.predict(X)
+
+print("\nActual Values:", y.values)
+print("Predicted Values:", y_pred)
+print("Accuracy:", model.score(X, y))
+
+# Step 7: Predict new weather
+new_weather = pd.DataFrame({
+    "Outlook": ["Sunny"],
+    "Temperature": ["Cool"],
+    "Humidity": ["High"],
+    "Wind": ["Strong"]
+})
+
+# Encode new data using the same encoders
+for col in X.columns:
+    new_weather[col] = encoders[col].transform(new_weather[col])
+
+prediction = model.predict(new_weather)
+
+print("New Weather Prediction:",
+      encoders["Play Tennis"].inverse_transform(prediction)[0])

@@ -1,0 +1,107 @@
+#1#
+
+# Step 1: Import libraries
+import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense
+
+# Step 2: Load dataset
+df = pd.read_csv("house-prices.csv")
+
+# Step 3: Create target column
+average_price = df["Price"].mean()
+df["Category"] = (df["Price"] > average_price).astype(int)
+
+# Step 4: Prepare input and output
+X = df.drop(["Price", "Home", "Category"], axis=1)
+X = pd.get_dummies(X, columns=["Brick", "Neighborhood"], drop_first=True, dtype=int)
+y = df["Category"]
+
+# Step 5: Split dataset
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Step 6: Scale data
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+# Step 7: Create ANN model
+model = Sequential([
+    Dense(16, activation="relu", input_shape=(X_train.shape[1],)),
+    Dense(8, activation="relu"),
+    Dense(1, activation="sigmoid")
+])
+
+# Step 8: Compile model
+model.compile(optimizer="adam",
+              loss="binary_crossentropy",
+              metrics=["accuracy"])
+
+# Step 9: Train model
+model.fit(X_train, y_train, epochs=50, batch_size=8, verbose=1)
+
+# Step 10: Evaluate model
+loss, accuracy = model.evaluate(X_test, y_test)
+print("Test Accuracy:", accuracy)
+
+# Step 11: Predict house price category
+prediction = model.predict(X_test[:1])
+if prediction[0][0] >= 0.5:
+    print("House Price: Above Average")
+else:
+    print("House Price: Below Average")
+
+
+#2#
+# Step 1: Import libraries
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score
+# Step 2: Load dataset
+df = pd.read_csv("house-prices (1).csv")
+# Step 3: Display dataset
+print("First 5 records:")
+print(df.head())
+# Step 4: Remove missing values
+df = df.dropna()
+
+# Step 5: Convert categorical columns into numbers
+df = pd.get_dummies(df, columns=['Brick', 'Neighborhood'], drop_first=True)
+
+# Step 6: Select input and output
+X = df.drop(columns=['Home', 'Price'])
+y = df['Price']
+
+# Step 7: Divide data into training and testing
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Step 8: Create model
+model = LinearRegression()
+
+# Step 9: Train model
+model.fit(X_train, y_train)
+
+# Step 10: Predict house prices
+y_pred = model.predict(X_test)
+
+# Step 11: Display results
+print("\nTraining Data:", len(X_train))
+print("Testing Data:", len(X_test))
+
+print("\nActual Prices:")
+print(y_test.head().values)
+
+print("\nPredicted Prices:")
+print(y_pred[:5].round(2))
+
+# Step 12: Calculate performance
+print("\nR2 Score:", round(r2_score(y_test, y_pred), 2))
+print("Mean Squared Error:", round(mean_squared_error(y_test, y_pred), 2))

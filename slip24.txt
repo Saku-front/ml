@@ -1,0 +1,112 @@
+#1#
+# Import required libraries
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+# Load dataset
+data = pd.read_csv(
+    'https://archive.ics.uci.edu/ml/machine-learning-databases/00267/data_banknote_authentication.txt',
+    header=None
+)
+
+# Assign column names
+data.columns = ['Variance', 'Skewness', 'Curtosis', 'Entropy', 'Class']
+
+# Display first five rows
+print("First five rows:")
+print(data.head())
+
+# Separate input and output variables
+X = data.drop('Class', axis=1)
+y = data['Class']
+
+# Split dataset into training and testing data
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Create Decision Tree Classifier
+model = DecisionTreeClassifier(criterion='gini', random_state=42)
+
+# Train the model
+model.fit(X_train, y_train)
+
+# Predict test data
+y_pred = model.predict(X_test)
+
+# Calculate accuracy
+accuracy = accuracy_score(y_test, y_pred)
+
+print("\nAccuracy:", accuracy * 100, "%")
+
+# Display confusion matrix
+print("\nConfusion Matrix:")
+print(confusion_matrix(y_test, y_pred))
+
+# Display classification report
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred))
+
+# Visualize Decision Tree
+plt.figure(figsize=(15, 10))
+plot_tree(
+    model,
+    feature_names=X.columns,
+    class_names=['Forged', 'Genuine'],
+    filled=True
+)
+
+plt.title("Decision Tree Classifier")
+plt.show()
+
+#2#
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+# Step 1: Load dataset
+df = pd.read_csv("UniversalBank (1).csv")
+
+# Step 2: Remove unnecessary columns
+df.columns = df.columns.str.strip()
+df = df.drop(columns=['ID', 'ZIP Code'], errors='ignore')
+
+# Step 3: Separate input and output
+X = df.drop('PersonalLoan', axis=1)
+y = df['PersonalLoan']
+
+# Step 4: Split dataset
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Step 5: Standardize data
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+# Step 6: Create Linear SVM model
+model = SVC(kernel='linear')
+
+# Step 7: Train model
+model.fit(X_train, y_train)
+
+# Step 8: Predict values
+y_pred = model.predict(X_test)
+
+# Step 9: Display output
+print("Actual Values:", y_test.values[:10])
+print("Predicted Values:", y_pred[:10])
+print("Accuracy:", accuracy_score(y_test, y_pred))
+
+print("Confusion Matrix:")
+print(confusion_matrix(y_test, y_pred))
+
+print("Classification Report:")
+print(classification_report(y_test, y_pred))

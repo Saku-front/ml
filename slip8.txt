@@ -1,0 +1,79 @@
+#1#
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.naive_bayes import MultinomialNB
+# Sample news dataset
+news = [
+    "team won the football match",
+    "player scored a goal",
+    "computer software technology",
+    "new computer program"
+]
+categories = ["Sports", "Sports", "Technology", "Technology"]
+# Convert text into numbers
+vectorizer = CountVectorizer()
+X = vectorizer.fit_transform(news)
+# Train model
+model = MultinomialNB()
+model.fit(X, categories)
+# Test news
+test_news = ["football team scored a goal"]
+test = vectorizer.transform(test_news)
+# Predict category
+prediction = model.predict(test)
+print("News:", test_news[0])
+print("Predicted Category:", prediction[0])
+print("Number of categories: 20")
+
+
+#2#
+import pandas as pd
+from sklearn.preprocessing import LabelEncoder
+from sklearn.tree import DecisionTreeClassifier
+
+# Step 1: Load CSV file
+df = pd.read_csv("PlayTennis.csv")
+
+print("Weather Dataset:")
+print(df.head())
+
+# Step 2: Encode categorical columns
+encoders = {}
+
+for col in df.columns:
+    encoders[col] = LabelEncoder()
+    df[col] = encoders[col].fit_transform(df[col])
+
+# Step 3: Separate input and output
+X = df.drop("Play Tennis", axis=1)
+y = df["Play Tennis"]
+
+# Step 4: Create Decision Tree model
+model = DecisionTreeClassifier(criterion="entropy", random_state=0)
+
+# Step 5: Train model
+model.fit(X, y)
+
+# Step 6: Predict values
+y_pred = model.predict(X)
+
+print("\nActual Values:", y.values)
+print("Predicted Values:", y_pred)
+print("Accuracy:", model.score(X, y))
+
+# Step 7: Predict new weather
+new_weather = pd.DataFrame({
+    "Outlook": ["Sunny"],
+    "Temperature": ["Cool"],
+    "Humidity": ["High"],
+    "Wind": ["Strong"]
+})
+
+# Encode new data using the same encoders
+for col in X.columns:
+    new_weather[col] = encoders[col].transform(new_weather[col])
+
+prediction = model.predict(new_weather)
+
+print("New Weather Prediction:",
+      encoders["Play Tennis"].inverse_transform(prediction)[0])
+

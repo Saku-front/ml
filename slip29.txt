@@ -1,0 +1,107 @@
+#1#
+# Step 1: Import libraries
+import pandas as pd
+from sklearn.datasets import load_iris
+from sklearn.decomposition import PCA
+from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score
+
+# Step 2: Load Iris dataset
+iris = load_iris()
+X = iris.data
+y = iris.target
+
+# Step 3: Standardize data
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+# Step 4: Reduce 4D data to 2D using PCA
+pca = PCA(n_components=2)
+X_pca = pca.fit_transform(X_scaled)
+
+print("Original Shape:", X.shape)
+print("Reduced Shape:", X_pca.shape)
+
+# Step 5: Split dataset
+X_train, X_test, y_train, y_test = train_test_split(
+    X_pca, y, test_size=0.2, random_state=42
+)
+
+# Step 6: Train model
+model = LogisticRegression()
+model.fit(X_train, y_train)
+
+# Step 7: Predict and calculate accuracy
+y_pred = model.predict(X_test)
+print("Accuracy:", accuracy_score(y_test, y_pred))
+
+# Step 8: Predict new flower
+new_flower = [[5.1, 3.5, 1.4, 0.2]]
+
+new_scaled = scaler.transform(new_flower)
+new_pca = pca.transform(new_scaled)
+
+prediction = model.predict(new_pca)
+
+print("Predicted Flower:", iris.target_names[prediction[0]])
+
+
+#2#
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+
+# Load dataset
+data = pd.read_csv('employees.csv')
+
+# Remove missing values
+data = data.dropna()
+
+# Select features
+X = data[['Age', 'AnnualIncome']]
+
+# Standardize data
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+# Elbow Method
+wcss = []
+
+for k in range(1, 10):
+    model = KMeans(n_clusters=k, random_state=42, n_init=10)
+    model.fit(X_scaled)
+    wcss.append(model.inertia_)
+
+plt.plot(range(1, 10), wcss, marker='o')
+plt.xlabel('Number of Clusters (K)')
+plt.ylabel('WCSS')
+plt.title('Elbow Method')
+plt.show()
+
+# Silhouette Score
+for k in range(2, 10):
+    model = KMeans(n_clusters=k, random_state=42, n_init=10)
+    labels = model.fit_predict(X_scaled)
+    score = silhouette_score(X_scaled, labels)
+    print("K =", k, "Silhouette Score =", score)
+
+# Final K-Means Model
+kmeans = KMeans(n_clusters=3, random_state=42, n_init=10)
+data['Cluster'] = kmeans.fit_predict(X_scaled)
+
+# Display employees with clusters
+print("\nEmployee Income Groups:")
+print(data)
+
+# Plot clusters
+plt.scatter(data['Age'], data['AnnualIncome'],
+            c=data['Cluster'], cmap='rainbow')
+
+plt.xlabel('Age')
+plt.ylabel('Annual Income')
+plt.title('Employee Income Groups using K-Means')
+plt.show()

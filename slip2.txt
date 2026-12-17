@@ -1,0 +1,107 @@
+#1#
+# Step 1: Import libraries
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+
+# Step 2: Load house price dataset
+df = pd.read_csv("house-prices (1).csv")
+
+# Step 3: Display dataset
+print("House Price Dataset:")
+print(df.head())
+
+# Step 4: Find null values
+print("\nNull Values:")
+print(df.isnull().sum())
+
+# Step 5: Remove null values
+df = df.dropna()
+
+print("\nDataset After Removing Null Values:")
+print(df.head())
+
+# Step 6: Select input and output
+X = df[['SqFt']]
+y = df['Price']
+
+# Step 7: Create Linear Regression model
+model = LinearRegression()
+
+# Step 8: Train the model
+model.fit(X, y)
+
+# Step 9: Predict house price
+prediction = model.predict(pd.DataFrame({'SqFt': [2000]}))
+
+print("\nPredicted House Price for 2000 SqFt:")
+print(prediction[0])
+
+# Step 10: Display model score
+print("\nModel Score:")
+print(model.score(X, y))
+
+# Step 11: Plot graph
+plt.scatter(X['SqFt'], y, color='blue')
+plt.plot(X['SqFt'], model.predict(X), color='red')
+
+plt.xlabel("House Area (SqFt)")
+plt.ylabel("House Price")
+plt.title("House Price Prediction using Linear Regression")
+plt.show()
+
+
+#2#
+# Step 1: Import libraries
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import AgglomerativeClustering
+from scipy.cluster.hierarchy import dendrogram, linkage
+
+# Step 2: Load dataset
+df = pd.read_csv("Wholesale customers data.csv")
+
+# Step 3: Display dataset
+print("First 5 records:")
+print(df.head())
+
+# Step 4: Select annual spending columns
+X = df[['Fresh', 'Milk', 'Grocery', 'Frozen',
+        'Detergents_Paper', 'Delicassen']]
+
+# Step 5: Standardize the data
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+# Step 6: Apply Agglomerative Clustering
+model = AgglomerativeClustering(
+    n_clusters=3,
+    linkage='ward'
+)
+
+df['Cluster'] = model.fit_predict(X_scaled)
+
+# Step 7: Display cluster results
+print("\nCustomer Clustering Results:")
+print(df[['Channel', 'Region', 'Cluster']].head(20))
+
+# Step 8: Display customers in each region
+print("\nCustomers in each region:")
+print(pd.crosstab(df['Region'], df['Cluster']))
+
+# Step 9: Draw dendrogram
+Z = linkage(X_scaled, method='ward')
+
+plt.figure(figsize=(10, 5))
+dendrogram(Z, truncate_mode='lastp', p=30)
+
+plt.title("Agglomerative Clustering Dendrogram")
+plt.xlabel("Customers")
+plt.ylabel("Distance")
+plt.show()
+
+# Step 10: Display cluster count
+print("\nNumber of customers in each cluster:")
+print(df['Cluster'].value_counts())
+

@@ -1,0 +1,90 @@
+#1#
+# Step 1: Import libraries
+import numpy as np
+import matplotlib.pyplot as plt
+from tensorflow.keras.datasets import mnist
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Conv2D, MaxPooling2D, Flatten, Dense
+
+# Step 2: Load MNIST dataset
+(X_train, y_train), (X_test, y_test) = mnist.load_data()
+
+# Step 3: Reshape and normalize data
+X_train = X_train.reshape(-1, 28, 28, 1) / 255.0
+X_test = X_test.reshape(-1, 28, 28, 1) / 255.0
+
+# Step 4: Create CNN model
+model = Sequential([
+    Conv2D(32, (3, 3), activation='relu', input_shape=(28, 28, 1)),
+    MaxPooling2D((2, 2)),
+    Flatten(),
+    Dense(128, activation='relu'),
+    Dense(10, activation='softmax')
+])
+
+# Step 5: Compile model
+model.compile(optimizer='adam',
+              loss='sparse_categorical_crossentropy',
+              metrics=['accuracy'])
+
+# Step 6: Train model
+model.fit(X_train, y_train, epochs=5, batch_size=32)
+
+# Step 7: Evaluate model
+loss, accuracy = model.evaluate(X_test, y_test)
+print("Test Accuracy:", accuracy)
+
+# Step 8: Predict a digit from test image
+index = 0
+prediction = model.predict(X_test[index:index+1])
+digit = np.argmax(prediction)
+
+print("Predicted Digit:", digit)
+print("Actual Digit:", y_test[index])
+
+# Step 9: Display image
+plt.imshow(X_test[index].reshape(28, 28), cmap='gray')
+plt.title("Predicted Digit: " + str(digit))
+plt.axis('off')
+plt.show()
+
+
+#2#
+import pandas as pd
+import numpy as np
+
+# Step 1: Create your own dataset
+data = {
+    'Name': ['Amit', 'Sneha', 'Rahul', 'Priya', 'Rohit'],
+    'Age': [22, 25, np.nan, 23, 24],
+    'Salary': [25000, np.nan, 30000, 28000, np.nan],
+    'City': ['Pune', 'Mumbai', 'Delhi', np.nan, 'Baramati']
+}
+
+df = pd.DataFrame(data)
+
+# Step 2: Display original dataset
+print("Original Dataset:")
+print(df)
+
+# Step 3: Find null values
+print("\nNull Values:")
+print(df.isnull())
+
+# Step 4: Count null values in each column
+print("\nTotal Null Values:")
+print(df.isnull().sum())
+
+# Step 5: Find total number of null values
+print("\nTotal Missing Values:", df.isnull().sum().sum())
+
+# Step 6: Remove rows containing null values
+df_cleaned = df.dropna()
+
+# Step 7: Display cleaned dataset
+print("\nDataset After Removing Null Values:")
+print(df_cleaned)
+
+# Step 8: Check null values after removal
+print("\nNull Values After Removal:")
+print(df_cleaned.isnull().sum())

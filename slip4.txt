@@ -1,0 +1,91 @@
+#1#
+# Step 1: Import libraries
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.cluster import KMeans
+
+# Step 2: Load dataset
+df = pd.read_csv("Mall_Customers.csv")
+
+# Step 3: Display dataset
+print("First 5 records:")
+print(df.head())
+
+# Step 4: Select columns
+X = df[['Annual Income (k$)', 'Spending Score (1-100)']]
+
+# Step 5: Apply K-Means
+kmeans = KMeans(n_clusters=5, random_state=42, n_init=10)
+df['Cluster'] = kmeans.fit_predict(X)
+
+# Step 6: Display clusters
+print("\nCluster Results:")
+print(df[['CustomerID', 'Cluster']].head(10))
+
+# Step 7: Display cluster centers
+print("\nCluster Centers:")
+print(kmeans.cluster_centers_)
+
+# Step 8: Plot graph
+plt.scatter(X.iloc[:, 0], X.iloc[:, 1],
+            c=df['Cluster'], cmap='rainbow')
+
+plt.title("K-Means Clustering")
+plt.xlabel("Annual Income")
+plt.ylabel("Spending Score")
+plt.show()
+
+# Step 9: Count customers
+print("\nCustomers in Each Cluster:")
+print(df['Cluster'].value_counts().sort_index()) 
+
+
+#2#
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+
+# Load downloaded CSV file
+data = pd.read_csv(r"C:\Users\YourName\Downloads\Housing.csv")
+
+# Display first 5 rows
+print(data.head())
+
+# Select independent and dependent variables
+X = data[['area']]
+y = data['price']
+
+# Split dataset
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Create model
+model = LinearRegression()
+
+# Train model
+model.fit(X_train, y_train)
+
+# Predict prices
+y_pred = model.predict(X_test)
+
+# Display predictions
+print("Predicted Prices:")
+print(y_pred)
+
+# Model accuracy
+print("Model Accuracy:", model.score(X_test, y_test))
+
+# Visualization
+plt.scatter(X_test, y_test, color='blue')
+plt.plot(X_test, y_pred, color='red')
+
+plt.xlabel("Area")
+plt.ylabel("Price")
+plt.title("House Price Prediction")
+plt.show()
+
+# Predict price for a new house
+new_area = [[3000]]
+print("Predicted House Price:", model.predict(new_area)[0])

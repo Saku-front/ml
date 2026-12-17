@@ -1,0 +1,76 @@
+#1#
+# Step 1: Import libraries
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score
+
+# Step 2: Load dataset
+df = pd.read_csv("house-prices.csv")
+
+# Step 3: Convert categorical data into numbers
+df = pd.get_dummies(df, columns=["Brick", "Neighborhood"], drop_first=True, dtype=int)
+
+# Step 4: Select input and output
+X = df.drop(["Price", "Home"], axis=1)
+y = df["Price"]
+
+# Step 5: Split dataset
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Step 6: Train model
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+# Step 7: Predict prices
+y_pred = model.predict(X_test)
+
+# Step 8: Display results
+print("Actual Prices:", y_test.values[:5])
+print("Predicted Prices:", y_pred[:5])
+
+print("Mean Squared Error:", mean_squared_error(y_test, y_pred))
+print("R2 Score:", r2_score(y_test, y_pred))
+
+
+#2#
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+
+# Step 1: Load dataset
+df = pd.read_csv("Position_Salaries (1).csv")
+
+# Step 2: Display dataset
+print("Position Salary Dataset:")
+print(df)
+
+# Step 3: Select input and output
+X = df[['Level']]
+y = df['Salary']
+
+# Step 4: Create model
+model = LinearRegression()
+
+# Step 5: Train model
+model.fit(X, y)
+
+# Step 6: Predict salary for Level 11 and 12
+new_levels = pd.DataFrame({'Level': [11, 12]})
+predictions = model.predict(new_levels)
+
+print("\nPredicted Salaries:")
+print("Level 11 Salary:", round(predictions[0], 2))
+print("Level 12 Salary:", round(predictions[1], 2))
+
+# Step 7: Plot graph
+plt.scatter(X, y, color='blue', label='Actual Salary')
+plt.plot(X, model.predict(X), color='red', label='Regression Line')
+
+plt.xlabel("Level")
+plt.ylabel("Salary")
+plt.title("Simple Linear Regression")
+plt.legend()
+plt.show()

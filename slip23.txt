@@ -1,0 +1,79 @@
+#1#
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+
+# Step 1: Load dataset
+df = pd.read_csv("Position_Salaries (1).csv")
+
+# Step 2: Display dataset
+print("Position Salary Dataset:")
+print(df)
+
+# Step 3: Select input and output
+X = df[['Level']]
+y = df['Salary']
+
+# Step 4: Create model
+model = LinearRegression()
+
+# Step 5: Train model
+model.fit(X, y)
+
+# Step 6: Predict salary for Level 11 and 12
+new_levels = pd.DataFrame({'Level': [11, 12]})
+predictions = model.predict(new_levels)
+
+print("\nPredicted Salaries:")
+print("Level 11 Salary:", round(predictions[0], 2))
+print("Level 12 Salary:", round(predictions[1], 2))
+
+# Step 7: Plot graph
+plt.scatter(X, y, color='blue', label='Actual Salary')
+plt.plot(X, model.predict(X), color='red', label='Regression Line')
+
+plt.xlabel("Level")
+plt.ylabel("Salary")
+plt.title("Simple Linear Regression")
+plt.legend()
+plt.show()
+
+
+#2#
+# Import pandas
+import pandas as pd
+
+# Load dataset
+data = pd.read_csv('boston_houses.csv')
+
+# Display first five rows
+print("Original Dataset:")
+print(data.head())
+
+# Find null values
+print("\nNull values in each column:")
+print(data.isnull().sum())
+
+# Find total number of null values
+print("\nTotal null values:")
+print(data.isnull().sum().sum())
+
+# Remove rows containing null values
+data = data.dropna()
+
+# Display dataset after removing null values
+print("\nDataset after removing null values:")
+print(data.head())
+
+# Check null values again
+print("\nNull values after removal:")
+print(data.isnull().sum())
+
+# Display final number of rows
+print("\nFinal dataset shape:")
+print(data.shape)
+
+# Save cleaned dataset
+data.to_csv('cleaned_boston_houses.csv', index=False)
+
+print("\nCleaned dataset saved successfully!")
